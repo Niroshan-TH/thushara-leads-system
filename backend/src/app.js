@@ -33,6 +33,17 @@ app.use(
 
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 
+// Quick DB connection check (for Railway deploy verification)
+app.get("/api/db-check", async (_req, res) => {
+  try {
+    const { getPool } = require("./config/db");
+    const [rows] = await getPool().query("SELECT 1 AS ok");
+    res.json({ ok: true, db: rows[0]?.ok === 1 ? "connected" : "unknown" });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/bike-models", bikeModelRoutes);
